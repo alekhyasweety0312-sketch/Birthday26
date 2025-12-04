@@ -1,151 +1,624 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Happy 26 🎁</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy 26 — A Little Surprise</title>
+
+<!-- Google fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
 <style>
-body {
-    margin: 0;
-    font-family: "Poppins", sans-serif;
-    background: #ffeef6;
-    text-align: center;
+:root{
+  --bg1: linear-gradient(180deg,#fff7fb,#f6f3ff);
+  --card:#ffffff;
+  --muted:#6b7280;
+  --accent:#ff6b92;
+  --accent-dark:#e84e7b;
+  --shadow: 0 12px 30px rgba(16,24,40,0.08);
+  --glass: rgba(255,255,255,0.7);
+  --confetti-1:#ff6b6b; --confetti-2:#ffd56b; --confetti-3:#9b8cff; --confetti-4:#6ee7b7; --confetti-5:#60a5fa;
 }
 
-/* First Page */
-#firstPage {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+/* reset */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+  background:var(--bg1);color:#111;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
 
-.bigText {
-    font-size: 40px;
-    font-weight: bold;
-    color: #ff4d79;
-}
+/* container */
+.wrap{max-width:1100px;margin:18px auto;padding:20px}
 
-.startBtn {
-    margin-top: 20px;
-    padding: 14px 28px;
-    background: #ff4d79;
-    color: white;
-    border: none;
-    font-size: 20px;
-    border-radius: 10px;
+/* header */
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#fff0f6,#ffeef6);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent-dark);font-size:20px;box-shadow:var(--shadow)
 }
+.title{font-family:"Playfair Display",serif;font-size:20px;margin:0}
+.sub{color:var(--muted);font-size:13px}
 
-/* Boxes Page */
-#boxesPage {
-    display: none;
-    padding: 20px;
+/* buttons */
+.btn{padding:10px 14px;border-radius:12px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:600;box-shadow:var(--shadow)}
+.btn.ghost{background:transparent;color:#111;border:1px solid rgba(0,0,0,0.06)}
+.ctrls{display:flex;gap:8px;align-items:center}
+
+/* pages */
+.page{display:none}
+.page.active{display:block}
+
+/* splash */
+.splash{height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.splash h1{font-family:"Playfair Display",serif;font-size:56px;margin:0;color:#ff3366;letter-spacing:-1px}
+.splash p{color:var(--muted);max-width:720px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px;margin-top:18px}
+.box-wrap{perspective:900px;position:relative}
+.box{
+  height:140px;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;
+  box-shadow:var(--shadow);overflow:visible;transition:transform .18s ease,box-shadow .18s ease;
+  background:linear-gradient(180deg,#ffd9e6,#ffd0e0);
 }
+.box.alt{background:linear-gradient(180deg,#dceeff,#cfe9ff)}
+.box:hover{transform:translateY(-6px);box-shadow:0 20px 45px rgba(16,24,40,0.14)}
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
+/* lid and ribbon */
+.lid{
+  position:absolute;inset:0;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.25),transparent);z-index:6;
+  transform-origin:50% 0%;transition:transform .7s cubic-bezier(.2,.9,.3,1),opacity .2s;
 }
-
-.box {
-    width: 100px;
-    height: 100px;
-    background: #ff99b3;
-    border-radius: 12px;
-    position: relative;
-    cursor: pointer;
-    transition: 0.3s;
+.box.opening .lid{transform:rotateX(-110deg) translateY(-10px);opacity:0}
+.ribbon{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);width:78px;height:36px;z-index:9;pointer-events:none;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,0.08));
 }
+.ribbon .band{height:10px;border-radius:6px}
+.box .ribbon svg{display:block;width:100%;height:100%}
+.ribbon .idle{transform-origin:center;animation:idle 3s infinite ease-in-out}
+@keyframes idle{0%{transform:rotate(0)}50%{transform:rotate(2deg)}100%{transform:rotate(0)}}
 
-.box:hover {
-    transform: scale(1.08);
+/* content shown when opened */
+.content{
+  position:absolute;inset:12px;border-radius:10px;padding:12px;background:var(--card);z-index:4;opacity:0;transform:translateY(8px) scale(.98);transition:all .28s ease;
+  display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:flex-start;overflow:auto;font-size:13px;
 }
+.box.opening .content{opacity:1;transform:translateY(0) scale(1)}
 
-.box.opened {
-    background: #ffe6ec;
+/* postcard style */
+.postcard{
+  width:100%;background:linear-gradient(180deg,#fff,#fffefc);border-radius:10px;padding:10px;border:1px solid rgba(0,0,0,0.04);
+  box-shadow:0 8px 20px rgba(16,24,40,0.06);display:flex;flex-direction:column;gap:8px;
 }
+.postcard .p-title{font-weight:700;font-size:15px;color:#111}
+.postcard .p-body{font-size:13px;color:#333;min-height:48px;white-space:pre-wrap}
 
-.box::after {
-    content: "🎁";
-    font-size: 40px;
-    position: absolute;
-    top: 28px;
-    left: 28px;
-}
+/* editor in postcard */
+.editor{display:flex;flex-direction:column;gap:8px}
+.editor input, .editor textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #eef2ff;font-size:14px}
 
-#finalPage {
-    display: none;
-    height: 90vh;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-}
+/* bottom controls */
+.actions{display:flex;gap:8px;margin-top:14px}
 
-.finalText {
-    font-size: 28px;
-    color: #ff3366;
-    padding: 20px;
-}
+/* final page */
+.final{margin-top:18px;padding:28px;border-radius:12px;background:linear-gradient(180deg,#fff,#fff6fb);box-shadow:var(--shadow);text-align:center}
+.final .small{font-size:16px;color:var(--muted);margin-bottom:8px}
+.final h2{font-family:"Playfair Display",serif;font-size:48px;margin:0;color:#ff3b76;letter-spacing:1px}
+.final p{font-size:16px;color:#111;margin-top:12px;max-width:760px;margin-left:auto;margin-right:auto}
 
-.nextBtn {
-    margin-top: 30px;
-    padding: 12px 25px;
-    background: #ff4d79;
-    color: white;
-    border: none;
-    font-size: 18px;
-    border-radius: 12px;
+/* top control bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+
+/* util */
+.hidden{display:none}
+.small-muted{color:var(--muted);font-size:13px}
+
+/* audio/music controls */
+.mcontrols{display:flex;gap:8px;align-items:center}
+
+/* responsive */
+@media(max-width:720px){
+  .splash h1{font-size:40px}
+  .box{height:120px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:12px}
 }
 </style>
 </head>
 <body>
-
-<!-- FIRST PAGE -->
-<div id="firstPage">
-    <div class="bigText">Happy 26th Birthday ❤️🎉</div>
-    <button class="startBtn" onclick="showBoxes()">Open Your Surprises</button>
-</div>
-
-<!-- BOXES PAGE -->
-<div id="boxesPage">
-    <h2>26 Little Gifts For You 🎁💕</h2>
-    <div class="grid" id="gridBoxes"></div>
-    <button class="nextBtn" onclick="showFinal()">Next</button>
-</div>
-
-<!-- FINAL PAGE -->
-<div id="finalPage">
-    <div class="finalText">
-        You set the bar too high.  
-        Hope you liked these little things.  
-        Have the *Happiest Birthdayyy Ever* ❤️💫
+<div class="wrap">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">26</div>
+      <div>
+        <div class="title">Happy 26 — Little Things</div>
+        <div class="sub">Click each box to reveal a postcard and write a message ✨</div>
+      </div>
     </div>
+    <div class="ctrls">
+      <div class="mcontrols">
+        <button id="musicBtn" class="btn ghost">Play music</button>
+      </div>
+      <div style="width:8px"></div>
+      <div>
+        <button id="shareBtn" class="btn">Create share link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- splash -->
+  <section id="splash" class="page active">
+    <div class="splash">
+      <h1>Happy 26 🎉</h1>
+      <p class="small-muted">A collection of tiny postcards and gifts I made for you. Tap the button to open them — you can type a short message on each postcard, save, and share the link with the person you love.</p>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button id="start" class="btn">Open your surprises</button>
+        <button id="setPinBtn" class="btn ghost">Set PIN (optional)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- gallery -->
+  <main id="gallery" class="page">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="small-muted">Tap a box to open it — open all to reveal them quickly</div>
+        <div style="width:12px"></div>
+        <button id="openAll" class="btn ghost">Open all</button>
+        <button id="markAll" class="btn ghost">Mark all opened</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="downloadBtn" class="btn ghost">Download JSON</button>
+        <button id="importBtn" class="btn ghost">Import</button>
+        <button id="finalBtn" class="btn">Go to final</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div style="display:flex;justify-content:center;margin-top:18px">
+      <div class="small-muted">Progress: <span id="progress">0 / 26</span></div>
+    </div>
+  </main>
+
+  <!-- final -->
+  <section id="final" class="page">
+    <div class="final">
+      <div class="small">You set the bar too high, hope u liked these little things.</div>
+      <h2>HAPPY BIRTHDAY</h2>
+      <p>May your day be filled with joy, laughter, and tiny surprises that add up to big happiness. Have the happiest Birthdayyy ever! 🎂✨</p>
+      <div style="margin-top:14px">
+        <button id="restartBtn" class="btn ghost">Back to start</button>
+        <a id="downloadAll" class="btn" style="margin-left:8px">Download all</a>
+      </div>
+    </div>
+  </section>
 </div>
+
+<!-- PIN modal -->
+<div id="pinModal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:200">
+  <div style="background:white;padding:18px;border-radius:12px;max-width:420px;width:92%">
+    <div style="font-weight:700;margin-bottom:6px">PIN protection</div>
+    <div class="small-muted">Set a short PIN so only the recipient can open the boxes (optional). Leave blank to skip.</div>
+    <div style="margin-top:10px">
+      <input id="pinInput" placeholder="Enter PIN (e.g. 1234)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef2ff" />
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+      <button id="pinSave" class="btn">Save</button>
+      <button id="pinCancel" class="btn ghost">Cancel</button>
+    </div>
+    <div style="margin-top:8px" class="small-muted">If PIN is set, viewers must enter it to open boxes. Use share link + send PIN separately.</div>
+  </div>
+</div>
+
+<!-- import modal -->
+<div id="importModal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:200">
+  <div style="background:white;padding:18px;border-radius:12px;max-width:540px;width:92%">
+    <div style="font-weight:700;margin-bottom:6px">Import messages</div>
+    <div class="small-muted">Paste a share link or JSON here to import messages.</div>
+    <textarea id="importArea" rows="6" style="width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #eef2ff"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+      <button id="importLoad" class="btn">Load</button>
+      <button id="importCancel" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- confetti canvas -->
+<canvas id="confetti" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:300"></canvas>
 
 <script>
-function showBoxes() {
-    document.getElementById("firstPage").style.display = "none";
-    document.getElementById("boxesPage").style.display = "block";
+/*
+  Deluxe single-file site.
+  Features:
+  - 26 boxes with animated lid
+  - postcard editor per box (title + message)
+  - localStorage save
+  - shareable link (encoded)
+  - download / import
+  - PIN lock (optional)
+  - confetti on open + pop sound
+  - simple background melody (WebAudio)
+*/
 
-    let grid = document.getElementById("gridBoxes");
-    for (let i = 1; i <= 26; i++) {
-        let box = document.createElement("div");
-        box.classList.add("box");
-        box.addEventListener("click", function() {
-            box.classList.add("opened");
-            box.innerHTML = "<span style='font-size:22px;'>💖 Gift " + i + "</span>";
-        });
-        grid.appendChild(box);
+// ---------- constants ----------
+const COUNT = 26;
+const STORAGE_KEY = 'hb26_v1_messages';
+const PIN_KEY = 'hb26_v1_pin';
+
+// ---------- state ----------
+let messages = Array.from({length:COUNT}).map(()=>({title:'',body:'',opened:false}));
+let pin = localStorage.getItem(PIN_KEY) || '';
+let verifiedPin = false; // for current session
+let audioCtx = null;
+let musicPlaying = false;
+
+// ---------- helpers ----------
+function saveLocal(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); }catch(e){}
+}
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed) && parsed.length===COUNT){ messages = parsed; }
     }
+  }catch(e){}
+}
+function setPin(val){
+  pin = val || '';
+  try{ if(pin) localStorage.setItem(PIN_KEY, pin); else localStorage.removeItem(PIN_KEY); }catch(e){}
+}
+function getProgress(){ return messages.filter(m=>m.opened).length }
+
+// ---------- UI entry ----------
+const pages = { splash:document.getElementById('splash'), gallery:document.getElementById('gallery'), final:document.getElementById('final') };
+
+function showPage(name){
+  Object.values(pages).forEach(p=>p.classList.remove('active'));
+  pages[name].classList.add('active');
+  if(name==='gallery') renderGrid();
+  if(name==='final') updateFinalDownload();
 }
 
-function showFinal() {
-    document.getElementById("boxesPage").style.display = "none";
-    document.getElementById("finalPage").style.display = "flex";
+// ---------- build grid ----------
+const gridEl = document.getElementById('grid');
+function renderGrid(){
+  gridEl.innerHTML = '';
+  for(let i=0;i<COUNT;i++){
+    const m = messages[i];
+    const wrap = document.createElement('div'); wrap.className='box-wrap';
+    const box = document.createElement('div'); box.className='box' + (i%2? ' alt':''); box.dataset.index = i;
+
+    // lid
+    const lid = document.createElement('div'); lid.className='lid';
+
+    // ribbon (svg)
+    const ribbon = document.createElement('div'); ribbon.className='ribbon';
+    ribbon.innerHTML = `
+      <svg viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="idle">
+          <rect x="0" y="15" width="120" height="10" rx="6" fill="${i%2? '#7c5cff':'#ff6b8a'}"/>
+          <g transform="translate(26,2)">
+            <ellipse cx="18" cy="18" rx="18" ry="12" fill="${i%2? '#7c5cff':'#ff6b8a'}"/>
+            <ellipse cx="66" cy="18" rx="18" ry="12" fill="${i%2? '#7c5cff':'#ff6b8a'}"/>
+            <rect x="36" y="6" width="12" height="24" rx="3" fill="#fff" opacity="0.06"/>
+          </g>
+        </g>
+      </svg>
+    `;
+
+    // postcard content
+    const content = document.createElement('div'); content.className='content';
+    content.innerHTML = `
+      <div class="postcard">
+        <div class="p-title">${escapeHtml(m.title || '(untitled)')}</div>
+        <div class="p-body">${escapeHtml(m.body || '(empty)')}</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+          <button class="btn ghost editBtn">Edit</button>
+          <button class="btn clearBtn">Clear</button>
+        </div>
+      </div>
+    `;
+
+    box.appendChild(lid);
+    box.appendChild(ribbon);
+    box.appendChild(content);
+    wrap.appendChild(box);
+    gridEl.appendChild(wrap);
+
+    if(m.opened) box.classList.add('opening');
+
+    // click to open (with optional PIN)
+    box.addEventListener('click', async (e)=>{
+      // avoid if editor clicked
+      if(e.target.closest('.editBtn')) return;
+      if(pin && !verifiedPin){
+        promptPin(()=> openBox(box, content, i));
+      } else {
+        openBox(box, content, i);
+      }
+    });
+
+    // edit action
+    content.querySelector('.editBtn').addEventListener('click',(ev)=>{ ev.stopPropagation(); showEditor(box, content, i); });
+
+    // clear action
+    content.querySelector('.clearBtn').addEventListener('click',(ev)=>{ ev.stopPropagation(); if(confirm('Clear message?')){ messages[i] = {title:'',body:'',opened:true}; saveLocal(); renderGrid(); updateProgress(); }});
+  }
+  updateProgress();
 }
+
+// ---------- open box ----------
+async function openBox(boxEl, contentEl, idx){
+  // animate lid
+  boxEl.classList.add('opening');
+  // play sound + confetti
+  playPop();
+  spawnConfetti(boxEl.getBoundingClientRect().left + boxEl.offsetWidth/2, boxEl.getBoundingClientRect().top + 40, 22);
+  // mark opened
+  if(!messages[idx].opened){ messages[idx].opened = true; saveLocal(); setTimeout(()=>renderGrid(),700); }
+  // show editor automatically
+  setTimeout(()=> showEditor(boxEl, contentEl, idx), 500);
+}
+
+// ---------- simple pop sound ----------
+function ensureAudio(){
+  if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+}
+function playPop(){
+  ensureAudio();
+  try{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880 + Math.random()*240, audioCtx.currentTime);
+    g.gain.setValueAtTime(0, audioCtx.currentTime);
+    g.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.001);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.8);
+  }catch(e){}
+}
+
+// ---------- confetti ----------
+const confCanvas = document.getElementById('confetti');
+const confCtx = confCanvas.getContext('2d');
+let confettiPieces = [];
+function resizeCanvas(){ confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+function spawnConfetti(x = window.innerWidth/2, y = window.innerHeight/3, count=30){
+  for(let i=0;i<count;i++){
+    confettiPieces.push({
+      x: x + (Math.random()-0.5)*180,
+      y: y + (Math.random()-0.5)*80,
+      vx: (Math.random()-0.5)*6,
+      vy: Math.random()*-6 - 2,
+      r: 6 + Math.random()*8,
+      color: [getComputedStyle(document.documentElement).getPropertyValue('--confetti-1')||'#ff6b6b','#ffd56b','#9b8cff','#6ee7b7','#60a5fa'][Math.floor(Math.random()*5)],
+      rot: Math.random()*360,
+      vr: (Math.random()-0.5)*10,
+      life: 0
+    });
+  }
+  requestAnimationFrame(confettiLoop);
+}
+
+function confettiLoop(){
+  confCtx.clearRect(0,0,confCanvas.width, confCanvas.height);
+  for(let i=confettiPieces.length-1;i>=0;i--){
+    const p = confettiPieces[i];
+    p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+    confCtx.save();
+    confCtx.translate(p.x, p.y);
+    confCtx.rotate(p.rot*Math.PI/180);
+    confCtx.fillStyle = p.color;
+    confCtx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+    confCtx.restore();
+    if(p.y > confCanvas.height + 50 || p.life>200) confettiPieces.splice(i,1);
+  }
+  if(confettiPieces.length>0) requestAnimationFrame(confettiLoop);
+}
+
+// ---------- editor (inline) ----------
+function showEditor(boxEl, contentEl, idx){
+  // if editor already present remove
+  const existing = boxEl.querySelector('.editor-inline');
+  if(existing) existing.remove();
+  const editorWrap = document.createElement('div'); editorWrap.className='editor-inline';
+  editorWrap.style.position = 'absolute'; editorWrap.style.left='12px'; editorWrap.style.bottom='-260px'; editorWrap.style.width='calc(100% - 24px)'; editorWrap.style.zIndex=80;
+  editorWrap.innerHTML = `
+    <div style="background:white;padding:10px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.12);">
+      <div style="font-weight:700;margin-bottom:6px">Happy Birthday Postcard</div>
+      <div class="editor">
+        <input id="title${idx}" placeholder="Short title (e.g. A little thing)" value="${escapeAttr(messages[idx].title)}" />
+        <textarea id="body${idx}" rows="5" placeholder="Write your message...">${escapeAttr(messages[idx].body)}</textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button id="save${idx}" class="btn">Save</button>
+        <button id="cancel${idx}" class="btn ghost">Close</button>
+      </div>
+    </div>
+  `;
+  boxEl.appendChild(editorWrap);
+  boxEl.scrollIntoView({behavior:'smooth',block:'center'});
+
+  document.getElementById(`save${idx}`).onclick = ()=>{
+    messages[idx].title = document.getElementById(`title${idx}`).value;
+    messages[idx].body = document.getElementById(`body${idx}`).value;
+    messages[idx].opened = true;
+    saveLocal();
+    editorWrap.remove();
+    renderGrid();
+  };
+  document.getElementById(`cancel${idx}`).onclick = ()=>{
+    editorWrap.remove();
+  };
+}
+
+// ---------- util escape ----------
+function escapeHtml(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function escapeAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+// ---------- share / import / download ----------
+function createShareLink(){
+  try{
+    const encoded = btoa(encodeURIComponent(JSON.stringify(messages)));
+    const url = window.location.origin + window.location.pathname + '?m=' + encoded;
+    navigator.clipboard?.writeText(url).catch(()=>{});
+    alert('Share link copied to clipboard!');
+  }catch(e){ alert('Failed to create link'); }
+}
+
+function downloadJSON(){
+  const a = document.createElement('a');
+  const blob = new Blob([JSON.stringify(messages,null,2)],{type:'application/json'});
+  a.href = URL.createObjectURL(blob);
+  a.download = '26-postcards.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function importFromText(text){
+  try{
+    // detect share link or raw json
+    if(text.trim().startsWith('http')){
+      const u = new URL(text.trim());
+      const m = u.searchParams.get('m');
+      const decoded = decodeURIComponent(atob(m));
+      const parsed = JSON.parse(decoded);
+      if(Array.isArray(parsed) && parsed.length===COUNT){ messages = parsed; saveLocal(); renderGrid(); alert('Imported from link'); return; }
+    }
+    const parsed = JSON.parse(text);
+    if(Array.isArray(parsed) && parsed.length===COUNT){ messages = parsed; saveLocal(); renderGrid(); alert('Imported JSON'); return; }
+    alert('Invalid data');
+  }catch(e){ alert('Invalid data'); }
+}
+
+// ---------- PIN prompt ----------
+const pinModal = document.getElementById('pinModal');
+document.getElementById('setPinBtn').addEventListener('click', ()=>{ pinModal.style.display='flex'; document.getElementById('pinInput').value = getPin() || ''; });
+document.getElementById('pinCancel').addEventListener('click', ()=>{ pinModal.style.display='none'; });
+document.getElementById('pinSave').addEventListener('click', ()=>{ setPin(document.getElementById('pinInput').value.trim()); pinModal.style.display='none'; alert('PIN saved'); });
+
+function getPin(){ return localStorage.getItem(PIN_KEY) || ''; }
+
+function promptPin(cb){
+  const entered = prompt('Enter the PIN to continue:');
+  if(entered === null) return;
+  if(entered === getPin()){ verifiedPin = true; cb(); } else alert('Incorrect PIN');
+}
+
+// ---------- open all / mark all ----------
+document.getElementById('openAll').addEventListener('click', ()=>{
+  for(let i=0;i<COUNT;i++){ messages[i].opened = true; }
+  saveLocal(); renderGrid();
+  // show confetti and play sound once
+  playPop(); spawnConfetti(window.innerWidth/2, window.innerHeight/3, 60);
+});
+
+document.getElementById('markAll').addEventListener('click', ()=>{
+  if(!confirm('Mark all as opened?')) return;
+  for(let i=0;i<COUNT;i++){ messages[i].opened = true; }
+  saveLocal(); renderGrid();
+});
+
+// ---------- final and download all ----------
+document.getElementById('finalBtn').addEventListener('click', ()=> showPage('final'));
+document.getElementById('restartBtn').addEventListener('click', ()=> showPage('splash'));
+document.getElementById('downloadAll').addEventListener('click', ()=> downloadJSON());
+
+// ---------- share / import / download UI ----------
+document.getElementById('shareBtn').addEventListener('click', createShareLink);
+document.getElementById('downloadBtn').addEventListener('click', downloadJSON);
+document.getElementById('importBtn').addEventListener('click', ()=>{ document.getElementById('importModal').style.display='flex'; });
+document.getElementById('importCancel').addEventListener('click', ()=>{ document.getElementById('importModal').style.display='none'; });
+document.getElementById('importLoad').addEventListener('click', ()=>{
+  const v = document.getElementById('importArea').value;
+  importFromText(v);
+  document.getElementById('importModal').style.display='none';
+});
+
+// ---------- progress update ----------
+function updateProgress(){ document.getElementById('progress').textContent = `${getProgress()} / ${COUNT}`; }
+
+// ---------- import from URL if present ----------
+(function checkURL(){
+  try{
+    const p = new URLSearchParams(window.location.search);
+    const m = p.get('m');
+    if(m){ const parsed = JSON.parse(decodeURIComponent(atob(m))); if(Array.isArray(parsed) && parsed.length===COUNT){ messages = parsed; saveLocal(); } }
+  }catch(e){}
+})();
+
+// ---------- music (simple melody generated) ----------
+function ensureAudioCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+const melody = [440,494,523,440,523,587,523,494]; // simple sequence
+let musicInterval = null;
+function playMusic(){
+  ensureAudioCtx();
+  let i=0;
+  musicInterval = setInterval(()=>{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(melody[i%melody.length], audioCtx.currentTime);
+    g.gain.setValueAtTime(0, audioCtx.currentTime);
+    g.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.7);
+    i++;
+  }, 700);
+  musicPlaying = true;
+  document.getElementById('musicBtn').textContent = 'Pause music';
+}
+function stopMusic(){
+  if(musicInterval){ clearInterval(musicInterval); musicInterval = null; }
+  musicPlaying = false;
+  document.getElementById('musicBtn').textContent = 'Play music';
+}
+document.getElementById('musicBtn').addEventListener('click', ()=>{
+  try{ ensureAudioCtx(); if(musicPlaying) stopMusic(); else playMusic(); }catch(e){ alert('Audio not supported'); }
+});
+
+// ---------- initial load & wiring ----------
+document.getElementById('start').addEventListener('click', ()=>{
+  // show PIN set prompt if not set
+  if(getPin()){
+    const enter = prompt('Enter PIN to continue:');
+    if(enter === getPin()){ verifiedPin = true; showPage('gallery'); renderGrid(); } else { alert('Incorrect PIN'); }
+  } else {
+    // show gallery directly but allow PIN set later
+    showPage('gallery'); renderGrid();
+  }
+});
+
+document.getElementById('setPinBtn').addEventListener('click', ()=>{ document.getElementById('pinInput').value = getPin() || ''; document.getElementById('pinModal').style.display='flex'; });
+
+// import modal close hook already set earlier
+document.getElementById('importModal').querySelector('#importCancel')?.addEventListener('click', ()=> document.getElementById('importModal').style.display='none');
+
+// load local and render
+loadLocal();
+renderGrid();
+updateProgress();
+
+// small helper to update final download button
+function updateFinalDownload(){
+  const dl = document.getElementById('downloadAll');
+  const blob = new Blob([JSON.stringify(messages,null,2)],{type:'application/json'});
+  dl.href = URL.createObjectURL(blob);
+  dl.download = '26-postcards.json';
+}
+
+// small keyboard friendly: if someone pastes a link into import area and clicks load, import happens (wired earlier)
+
+// Expose debug on window
+window._hb26 = { messages, saveLocal, spawnConfetti };
 </script>
-
 </body>
 </html>
