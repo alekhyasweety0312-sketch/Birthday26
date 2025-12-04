@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy 26 🎁</title>
+<style>
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: #ffeef6;
+    text-align: center;
+}
+
+/* First Page */
+#firstPage {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.bigText {
+    font-size: 40px;
+    font-weight: bold;
+    color: #ff4d79;
+}
+
+.startBtn {
+    margin-top: 20px;
+    padding: 14px 28px;
+    background: #ff4d79;
+    color: white;
+    border: none;
+    font-size: 20px;
+    border-radius: 10px;
+}
+
+/* Boxes Page */
+#boxesPage {
+    display: none;
+    padding: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.box {
+    width: 100px;
+    height: 100px;
+    background: #ff99b3;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.box:hover {
+    transform: scale(1.08);
+}
+
+.box.opened {
+    background: #ffe6ec;
+}
+
+.box::after {
+    content: "🎁";
+    font-size: 40px;
+    position: absolute;
+    top: 28px;
+    left: 28px;
+}
+
+#finalPage {
+    display: none;
+    height: 90vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.finalText {
+    font-size: 28px;
+    color: #ff3366;
+    padding: 20px;
+}
+
+.nextBtn {
+    margin-top: 30px;
+    padding: 12px 25px;
+    background: #ff4d79;
+    color: white;
+    border: none;
+    font-size: 18px;
+    border-radius: 12px;
+}
+</style>
+</head>
+<body>
+
+<!-- FIRST PAGE -->
+<div id="firstPage">
+    <div class="bigText">Happy 26th Birthday ❤️🎉</div>
+    <button class="startBtn" onclick="showBoxes()">Open Your Surprises</button>
+</div>
+
+<!-- BOXES PAGE -->
+<div id="boxesPage">
+    <h2>26 Little Gifts For You 🎁💕</h2>
+    <div class="grid" id="gridBoxes"></div>
+    <button class="nextBtn" onclick="showFinal()">Next</button>
+</div>
+
+<!-- FINAL PAGE -->
+<div id="finalPage">
+    <div class="finalText">
+        You set the bar too high.  
+        Hope you liked these little things.  
+        Have the *Happiest Birthdayyy Ever* ❤️💫
+    </div>
+</div>
+
+<script>
+function showBoxes() {
+    document.getElementById("firstPage").style.display = "none";
+    document.getElementById("boxesPage").style.display = "block";
+
+    let grid = document.getElementById("gridBoxes");
+    for (let i = 1; i <= 26; i++) {
+        let box = document.createElement("div");
+        box.classList.add("box");
+        box.addEventListener("click", function() {
+            box.classList.add("opened");
+            box.innerHTML = "<span style='font-size:22px;'>💖 Gift " + i + "</span>";
+        });
+        grid.appendChild(box);
+    }
+}
+
+function showFinal() {
+    document.getElementById("boxesPage").style.display = "none";
+    document.getElementById("finalPage").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
